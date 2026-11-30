@@ -20,6 +20,7 @@ def con():
     c = duckdb.connect()
     c.execute(f"CREATE VIEW e AS SELECT * FROM read_parquet('{MART}/mart_partecipate_entities.parquet')")
     c.execute(f"CREATE VIEW n AS SELECT * FROM read_parquet('{MART}/mart_entity_names.parquet')")
+    c.execute(f"CREATE VIEW l AS SELECT * FROM read_parquet('{MART}/mart_entity_links.parquet')")
     return c
 
 
@@ -118,3 +119,39 @@ def test_nessun_forward_fill(con):
         SELECT COUNT(*) FROM e
         WHERE n_anni_osservati > anno_ultima_osservazione - anno_prima_osservazione + 1
     """) == 0
+
+
+def test_links_conteggi(con):
+    assert val(con, "SELECT COUNT(*) FROM l") == 15999
+    attesi = {"bdap": 7433, "rna": 3398, "anac": 2337, "ipa": 2281, "siope": 550}
+    for fonte, atteso in attesi.items():
+        assert val(con, f"SELECT COUNT(*) FROM l WHERE fonte_esterna = '{fonte}'") == atteso, fonte
+
+
+def test_links_chiave_e_provenienza(con):
+    assert val(con, "SELECT COUNT(*) FROM (SELECT cf_societa, fonte_esterna FROM l GROUP BY 1,2 HAVING COUNT(*) > 1)") == 0
+    assert val(con, "SELECT COUNT(*) FROM l WHERE provenienza IS NULL OR provenienza = ''") == 0
+    assert val(con, "SELECT COUNT(*) FROM l WHERE stato_match = 'verificato'") == 0
+    assert val(con, """
+        SELECT COUNT(*) FROM l
+        WHERE cf_societa NOT IN (SELECT cf_societa FROM e)
+    """) == 0
+
+
+def test_links_ambigui(con):
+    attesi = {"rna": 443, "anac": 102, "siope": 5, "bdap": 1, "ipa": 0}
+    for fonte, atteso in attesi.items():
+        assert val(con, f"SELECT COUNT(*) FROM l WHERE fonte_esterna = '{fonte}' AND stato_match = 'ambiguo'") == atteso, fonte
+
+
+def test_links_casi_noti(con):
+    # fonte esterna con nome discorde: IPA associa il CF di Digitalog a Uirnet
+    assert val(con, """
+        SELECT COUNT(*) FROM l
+        WHERE cf_societa = '08645111009' AND fonte_esterna = 'ipa' AND stato_match = 'da_verificare'
+    """) == 1
+    # match coerente su BDAP
+    assert val(con, """
+        SELECT COUNT(*) FROM l
+        WHERE cf_societa = '04748121003' AND fonte_esterna = 'bdap' AND stato_match = 'coerente'
+    """) == 1

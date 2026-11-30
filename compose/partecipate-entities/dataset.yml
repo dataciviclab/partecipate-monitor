@@ -21,6 +21,38 @@ support:
     type: dataset
     config: "../../datasets/mef-partecipazioni/dataset.yml"
     years: [2020, 2021, 2022, 2023]
+  # Registri esterni: forma dichiarativa repo+slug+layer. Il path GCS lo
+  # risolve il registry del produttore (prefix incluso), non un URL cablato.
+  - name: bdap_anagrafe_enti
+    type: external
+    repo: dataset-incubator
+    slug: bdap_anagrafe_enti
+    layer: clean
+    years: [2026]
+  - name: ipa_enti
+    type: external
+    repo: indice-pa
+    slug: ipa_enti
+    layer: clean
+    years: [2026]
+  - name: anac_bandi_gara
+    type: external
+    repo: appalti-pubblici
+    slug: anac_bandi_gara
+    layer: clean
+    years: [2023]
+  - name: rna_aiuti_stato
+    type: external
+    repo: rna-aiuti-stato
+    slug: rna_aiuti_stato
+    layer: clean
+    years: [2023]
+  - name: siope_anag_enti_seed
+    type: external
+    repo: open-siope
+    slug: siope_anag_enti_seed
+    layer: clean
+    years: [2026]
 
 mart:
   tables:
@@ -28,9 +60,17 @@ mart:
       sql: "sql/mart_entities.sql"
     - name: "mart_entity_names"
       sql: "sql/mart_entity_names.sql"
+    # Staging interno: una sola aggregazione delle 5 fonti esterne, letta da
+    # mart_entity_links. Non entra nel contratto pubblico (internal: true).
+    - name: "stg_entity_links"
+      sql: "sql/stg_entity_links.sql"
+      internal: true
+    - name: "mart_entity_links"
+      sql: "sql/mart_entity_links.sql"
   required_tables:
     - "mart_partecipate_entities"
     - "mart_entity_names"
+    - "mart_entity_links"
   validate:
     table_rules:
       mart_partecipate_entities:
@@ -44,6 +84,12 @@ mart:
         primary_key: [cf_societa, denominazione, anno_da]
         not_null: [cf_societa, denominazione, anno_da]
         min_rows: 9000
+      mart_entity_links:
+        required_columns: [cf_societa, fonte_esterna, chiave_esterna, tipo_chiave,
+                           stato_match, provenienza]
+        primary_key: [cf_societa, fonte_esterna]
+        not_null: [cf_societa, fonte_esterna, chiave_esterna, stato_match, provenienza]
+        min_rows: 14000
 
 validation:
   fail_on_error: true
