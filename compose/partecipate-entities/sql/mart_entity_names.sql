@@ -10,10 +10,7 @@ WITH base AS (
         TRIM(REPLACE(REPLACE(partecipata_codice_fiscale, '[', ''), ']', '')) AS cf_societa,
         anno,
         NULLIF(TRIM(partecipata_denominazione), '') AS denominazione
-    FROM read_parquet([
-        '{support.mef_2020.path}', '{support.mef_2021.path}',
-        '{support.mef_2022.path}', '{support.mef_2023.path}'
-    ])
+    FROM read_parquet('{support.mef_partecipazioni.clean}')
     WHERE NULLIF(TRIM(partecipata_codice_fiscale), '') IS NOT NULL
       AND NULLIF(TRIM(partecipata_denominazione), '') IS NOT NULL
 ),

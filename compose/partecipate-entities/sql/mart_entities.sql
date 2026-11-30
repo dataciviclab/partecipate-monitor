@@ -18,10 +18,7 @@ WITH base AS (
         NULLIF(TRIM(partecipata_divisione_ateco), '') AS divisione_ateco,
         TRIM(REPLACE(REPLACE(amministrazione_codice_fiscale, '[', ''), ']', '')) AS cf_ente,
         NULLIF(TRIM(tipo_controllo), '') AS tipo_controllo
-    FROM read_parquet([
-        '{support.mef_2020.path}', '{support.mef_2021.path}',
-        '{support.mef_2022.path}', '{support.mef_2023.path}'
-    ])
+    FROM read_parquet('{support.mef_partecipazioni.clean}')
     WHERE NULLIF(TRIM(partecipata_codice_fiscale), '') IS NOT NULL
 ),
 

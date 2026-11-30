@@ -17,18 +17,10 @@ dataset:
 # si riusa l'output locale senza toccare il toolkit. I registri esterni
 # entrano nella seconda fase con `type: external`.
 support:
-  - name: mef_2020
-    type: file
-    path: "../../out/data/clean/mef_partecipazioni/2020/mef_partecipazioni_2020_clean.parquet"
-  - name: mef_2021
-    type: file
-    path: "../../out/data/clean/mef_partecipazioni/2021/mef_partecipazioni_2021_clean.parquet"
-  - name: mef_2022
-    type: file
-    path: "../../out/data/clean/mef_partecipazioni/2022/mef_partecipazioni_2022_clean.parquet"
-  - name: mef_2023
-    type: file
-    path: "../../out/data/clean/mef_partecipazioni/2023/mef_partecipazioni_2023_clean.parquet"
+  - name: mef_partecipazioni
+    type: dataset
+    config: "../../datasets/mef-partecipazioni/dataset.yml"
+    years: [2020, 2021, 2022, 2023]
 
 mart:
   tables:
