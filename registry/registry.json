@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "partecipate-monitor",
   "source_repo": "dataciviclab/partecipate-monitor",
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-11-30",
   "gcs": {
     "clean": "year",
     "prefix": "partecipate-pubbliche/"
@@ -113,7 +113,7 @@
         "mef_adempimenti__mart_adempimenti"
       ],
       "last_run": {
-        "at": "2026-11-24T23:35:46.429717+00:00",
+        "at": "2026-11-30T16:06:19.128993+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -571,10 +571,13 @@
         }
       ],
       "mart_refs": [
-        "mef_partecipazioni__mart_partecipate"
+        "mef_partecipazioni__mart_partecipate",
+        "mef_partecipazioni__mart_entity_panel",
+        "mef_partecipazioni__mart_participation_panel",
+        "mef_partecipazioni__mart_public_flows"
       ],
       "last_run": {
-        "at": "2026-11-24T23:36:20.772638+00:00",
+        "at": "2026-11-30T16:07:17.404221+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -756,7 +759,7 @@
         "mef_rappresentanti_partecipate__mart_rappresentanti"
       ],
       "last_run": {
-        "at": "2026-11-24T23:36:49.762928+00:00",
+        "at": "2026-11-30T16:08:10.617128+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -774,6 +777,16 @@
       ]
     },
     {
+      "slug": "mef_partecipazioni__mart_entity_panel",
+      "dataset": "mef_partecipazioni",
+      "table": "mart_entity_panel",
+      "layout": "flat",
+      "primary_key": [
+        "cf",
+        "anno"
+      ]
+    },
+    {
       "slug": "mef_partecipazioni__mart_partecipate",
       "dataset": "mef_partecipazioni",
       "table": "mart_partecipate",
@@ -781,6 +794,29 @@
       "primary_key": [
         "cf",
         "anno"
+      ]
+    },
+    {
+      "slug": "mef_partecipazioni__mart_participation_panel",
+      "dataset": "mef_partecipazioni",
+      "table": "mart_participation_panel",
+      "layout": "flat",
+      "primary_key": [
+        "cf_ente",
+        "cf_societa",
+        "anno"
+      ]
+    },
+    {
+      "slug": "mef_partecipazioni__mart_public_flows",
+      "dataset": "mef_partecipazioni",
+      "table": "mart_public_flows",
+      "layout": "flat",
+      "primary_key": [
+        "cf_ente",
+        "cf_societa",
+        "anno",
+        "tipo_flusso"
       ]
     },
     {
