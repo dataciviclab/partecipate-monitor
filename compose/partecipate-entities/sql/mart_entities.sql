@@ -63,6 +63,7 @@ SELECT
     e.n_enti_partecipanti_max,
     COALESCE(u.tipo_controllo_ultimo IS NOT NULL AND u.tipo_controllo_ultimo <> 'nessuno', false)
         AS controllo_pubblico_ultimo,
+    (u.tipo_controllo_ultimo IS NOT NULL) AS controllo_dichiarato_ultimo,
     u.regione_sede_corrente,
     u.divisione_ateco_corrente,
     CASE

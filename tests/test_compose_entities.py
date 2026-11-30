@@ -177,3 +177,14 @@ def test_links_serie_annuale(con):
             SELECT cf_societa FROM l WHERE fonte_esterna = 'anac' GROUP BY 1 HAVING COUNT(*) >= 3
         )
     """) > 0
+
+
+def test_controllo_dichiarato(con):
+    # Allineato a mart_participation_panel.controllo_dichiarato (#23):
+    # false = tipo_controllo non dichiarato nell'ultimo anno, non assenza di controllo.
+    assert val(con, "SELECT COUNT(*) FROM e WHERE controllo_dichiarato_ultimo") == 7191
+    assert val(con, "SELECT COUNT(*) FROM e WHERE NOT controllo_dichiarato_ultimo") == 2196
+    assert val(con, """
+        SELECT COUNT(*) FROM e
+        WHERE controllo_pubblico_ultimo AND NOT controllo_dichiarato_ultimo
+    """) == 0

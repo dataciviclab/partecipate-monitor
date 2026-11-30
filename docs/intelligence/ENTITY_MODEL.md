@@ -53,6 +53,7 @@ esterno è una relazione con provenienza.**
 | `n_denominazioni` | INTEGER | varianti distinte osservate |
 | `n_enti_partecipanti_max` | INTEGER | massimo numero di enti soci in un anno |
 | `controllo_pubblico_ultimo` | BOOLEAN | ultima osservazione |
+| `controllo_dichiarato_ultimo` | BOOLEAN | `tipo_controllo` valorizzato nell'ultima osservazione; `false` = non dichiarato, non assenza di controllo |
 | `regione_sede_corrente` | VARCHAR | ultima osservazione |
 | `divisione_ateco_corrente` | VARCHAR | ultima osservazione |
 | `stato_identificazione` | VARCHAR | vedi §5 |

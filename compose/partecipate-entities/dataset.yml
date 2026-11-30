@@ -74,7 +74,7 @@ mart:
   validate:
     table_rules:
       mart_partecipate_entities:
-        required_columns: [cf_societa, denominazione_corrente, anno_prima_osservazione,
+        required_columns: [cf_societa, denominazione_corrente, controllo_dichiarato_ultimo, anno_prima_osservazione,
                            anno_ultima_osservazione, n_denominazioni, stato_identificazione]
         primary_key: [cf_societa]
         not_null: [cf_societa, denominazione_corrente, stato_identificazione]
