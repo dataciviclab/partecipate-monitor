@@ -5,8 +5,8 @@ Data: 2026-11-30.
 
 ## 1. Perché è un caso
 
-È il caso che distingue **rappresentazione** e **costo**. Il MEF dichiara €815,9 mln di
-servizio e nessun onere; il contratto di servizio dichiara €700,1 mln di ricavi. Il divario
+È il caso che distingue **rappresentazione** e **costo**. Nel 2023 il MEF dichiara €815,9 mln
+di servizio e nessun onere, dopo tre anni in cui l'onere era dichiarato; il contratto di servizio dichiara €700,1 mln di ricavi. Il divario
 di €115,8 mln non è un mancato incasso: è un dato da riconciliare. La perdita 2023, invece,
 nasce dai costi.
 
@@ -21,6 +21,21 @@ nasce dai costi.
 | Differenza | **€115.787.799** |
 
 Fonti: `mart_public_flows`; Agenzia Roma, Rapporto annuale 2024 igiene urbana, Tavola 2.29 (S59).
+
+### Serie 2020-2023
+
+| Anno | Oneri impegnati (Roma Capitale) | Importo servizio | Oneri − servizio | Tipo flusso |
+|---|---|---|---|---|
+| 2020 | €845.221.222 | €842.059.157 | +€3.162.065 | `onere_non_classificato` |
+| 2021 | €1.082.180.092 | €927.026.936 | +€155.153.156 | `onere_non_classificato` |
+| 2022 | €901.151.568 | €829.790.217 | +€71.361.351 | `onere_non_classificato` |
+| 2023 | NULL | €815.887.799 | n.d. | `servizio_oneri_non_riportati` |
+
+Fonte: `mart_public_flows`.
+
+Fino al 2022 Roma Capitale dichiara oneri impegnati verso AMA **superiori** all'importo del
+servizio; nel 2023 il campo è vuoto. Il NULL 2023 è quindi un **cambio di dichiarazione**,
+non l'assenza del flusso: il valore "servizi senza oneri" va letto dentro questa serie.
 
 Il campo oneri è vuoto, non zero: non è un mancato pagamento. La differenza può includere
 TARI, servizio cimiteriale, diserbo o un perimetro diverso. **Non è riconciliata.**
@@ -61,7 +76,8 @@ rappresentazione. La perdita è un problema di costi.
 ## 6. Cosa dice e cosa non dice
 
 **Dice**: il contratto produce €700,1 mln, i costi crescono di €42,6 mln, il risultato
-peggiora di €47,1 mln. Il MEF non riporta l'onere corrispondente al servizio.
+peggiora di €47,1 mln. Nel 2023 il MEF non riporta l'onere corrispondente al servizio,
+che fino al 2022 era dichiarato (€845-1.082 mln l'anno).
 
 **Non dice**: che AMA non venga pagata. Non dice che il gap sia un debito dell'amministrazione.
 Non dice che la perdita sia dovuta al contratto: le cause dichiarate sono di costo.
@@ -73,6 +89,7 @@ Non dice che la perdita sia dovuta al contratto: le cause dichiarate sono di cos
 3. Contratti TARI, cimiteriale e diserbo 2023, per riconciliare il gap.
 4. Atto di copertura della perdita 2023.
 5. Dati 2024: non presenti nel panel.
+6. Motivo del campo oneri vuoto nel 2023: verificare con la rilevazione MEF di Roma Capitale.
 
 ## 8. Fonti
 
