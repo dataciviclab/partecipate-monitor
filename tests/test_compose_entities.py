@@ -188,3 +188,9 @@ def test_controllo_dichiarato(con):
         SELECT COUNT(*) FROM e
         WHERE controllo_pubblico_ultimo AND NOT controllo_dichiarato_ultimo
     """) == 0
+
+
+def test_varianti_v1(con):
+    # v1: solo nomi MEF e un solo tipo_variante (ENTITY_MODEL §4).
+    assert val(con, "SELECT COUNT(*) FROM n WHERE fonte <> 'mef'") == 0
+    assert val(con, "SELECT COUNT(*) FROM n WHERE tipo_variante <> 'osservata_nel_tempo'") == 0

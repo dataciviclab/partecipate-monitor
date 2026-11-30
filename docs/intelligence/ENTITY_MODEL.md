@@ -81,6 +81,11 @@ esterno è una relazione con provenienza.**
 - `nome_esterno` — la fonte esterna usa una forma diversa;
 - `errore_probabile` — la forma non è riconducibile al soggetto (richiede verifica).
 
+**v1 (2026-11-30)**: `partecipate_entity_names` contiene solo nomi MEF
+(`fonte = 'mef'`) e `tipo_variante` vale sempre `osservata_nel_tempo`. Gli altri
+valori sono riservati all'integrazione delle denominazioni esterne, che oggi
+vivono in `entity_links.nome_fonte` e non in questa tabella.
+
 ## 5. `stato_identificazione`
 
 Misurato sul panel 2020-2023 (9.387 CF distinti):

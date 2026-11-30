@@ -10,12 +10,10 @@ dataset:
   years: [2026]
   time_coverage: {start_year: 2020, end_year: 2023}
 
-# Mart-only compose: nessun raw/clean. I clean MEF sono locali (stesso repo).
-# Nota: `type: dataset` non è utilizzabile qui perché il resolver si aspetta
-# anche i mart per-anno, mentre i mart multi-anno di mef_partecipazioni sono
-# flat (out/data/mart/mef_partecipazioni/<tabella>.parquet). Con `type: file`
-# si riusa l'output locale senza toccare il toolkit. I registri esterni
-# entrano nella seconda fase con `type: external`.
+# Mart-only compose: nessun raw/clean. Il dataset MEF vive nello stesso repo,
+# quindi si riusa il suo config (`type: dataset`, path locale): richiede
+# toolkit#569, che riconosce i mart multi-anno flat. I registri esterni sono
+# dichiarati con `type: external` (repo+slug+layer).
 support:
   - name: mef_partecipazioni
     type: dataset
