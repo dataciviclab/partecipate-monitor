@@ -55,7 +55,9 @@ flags AS (
         COALESCE(stato_finanziario = 'observed' AND patrimonio_netto < 0, false) AS flag_pn_negativo,
         (stato_giuridico = 'In liquidazione volontaria o scioglimento') AS flag_liquidazione,
         (stato_giuridico = 'Soggetta a procedure concorsuali') AS flag_concorsuale,
-        (stato_giuridico = 'Inattiva') AS flag_inattiva
+        (stato_giuridico = 'Inattiva') AS flag_inattiva,
+        (stato_giuridico = 'Sospesa') AS flag_sospesa,
+        (stato_giuridico = 'Cessata') AS flag_cessata
     FROM stati
 )
 

@@ -51,11 +51,13 @@ def test_oneri_2023(con):
 
 def test_controllo_e_servizi_2023(con):
     assert val(con, "SELECT COUNT(*) FROM p WHERE anno = 2023 AND controllo_pubblico") == 18015
+    assert val(con, "SELECT COUNT(*) FROM p WHERE anno = 2023 AND NOT controllo_dichiarato") == 10278
+    assert val(con, "SELECT COUNT(*) FROM p WHERE controllo_pubblico AND NOT controllo_dichiarato") == 0
     assert val(con, "SELECT COUNT(*) FROM p WHERE anno = 2023 AND n_servizi_affidati > 0") == 18281
 
 
 def test_flag_booleani_completi(con):
-    for colonna in ("controllo_pubblico", "partecipazione_indiretta", "perimetro_tusp", "perimetro_revisione"):
+    for colonna in ("controllo_pubblico", "controllo_dichiarato", "partecipazione_indiretta", "perimetro_tusp", "perimetro_revisione"):
         assert val(con, f"SELECT COUNT(*) FROM p WHERE {colonna} IS NULL") == 0, colonna
 
 

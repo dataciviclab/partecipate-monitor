@@ -56,6 +56,8 @@ def test_flag_2023(con):
         "flag_liquidazione": 742,
         "flag_concorsuale": 318,
         "flag_inattiva": 257,
+        "flag_sospesa": 6,
+        "flag_cessata": 1,
     }
     for colonna, atteso in attesi.items():
         assert val(con, f"SELECT COUNT(*) FROM p WHERE anno = 2023 AND {colonna}") == atteso, colonna
