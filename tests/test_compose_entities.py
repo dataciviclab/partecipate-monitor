@@ -122,14 +122,18 @@ def test_nessun_forward_fill(con):
 
 
 def test_links_conteggi(con):
-    assert val(con, "SELECT COUNT(*) FROM l") == 15999
-    attesi = {"bdap": 7433, "rna": 3398, "anac": 2337, "ipa": 2281, "siope": 550}
+    assert val(con, "SELECT COUNT(*) FROM l") == 46398
+    attesi = {"bdap": 7433, "rna": 18790, "anac": 17344, "ipa": 2281, "siope": 550}
     for fonte, atteso in attesi.items():
         assert val(con, f"SELECT COUNT(*) FROM l WHERE fonte_esterna = '{fonte}'") == atteso, fonte
 
 
 def test_links_chiave_e_provenienza(con):
-    assert val(con, "SELECT COUNT(*) FROM (SELECT cf_societa, fonte_esterna FROM l GROUP BY 1,2 HAVING COUNT(*) > 1)") == 0
+    assert val(con, """
+        SELECT COUNT(*) FROM (
+            SELECT cf_societa, fonte_esterna, anno_fonte FROM l GROUP BY 1,2,3 HAVING COUNT(*) > 1
+        )
+    """) == 0
     assert val(con, "SELECT COUNT(*) FROM l WHERE provenienza IS NULL OR provenienza = ''") == 0
     assert val(con, "SELECT COUNT(*) FROM l WHERE stato_match = 'verificato'") == 0
     assert val(con, """
@@ -139,7 +143,7 @@ def test_links_chiave_e_provenienza(con):
 
 
 def test_links_ambigui(con):
-    attesi = {"rna": 443, "anac": 102, "siope": 5, "bdap": 1, "ipa": 0}
+    attesi = {"rna": 1652, "anac": 1041, "siope": 5, "bdap": 1, "ipa": 0}
     for fonte, atteso in attesi.items():
         assert val(con, f"SELECT COUNT(*) FROM l WHERE fonte_esterna = '{fonte}' AND stato_match = 'ambiguo'") == atteso, fonte
 
@@ -148,10 +152,28 @@ def test_links_casi_noti(con):
     # fonte esterna con nome discorde: IPA associa il CF di Digitalog a Uirnet
     assert val(con, """
         SELECT COUNT(*) FROM l
-        WHERE cf_societa = '08645111009' AND fonte_esterna = 'ipa' AND stato_match = 'da_verificare'
+        WHERE cf_societa = '08645111009' AND fonte_esterna = 'ipa'
+          AND anno_fonte = 2026 AND stato_match = 'da_verificare'
     """) == 1
     # match coerente su BDAP
     assert val(con, """
         SELECT COUNT(*) FROM l
-        WHERE cf_societa = '04748121003' AND fonte_esterna = 'bdap' AND stato_match = 'coerente'
+        WHERE cf_societa = '04748121003' AND fonte_esterna = 'bdap'
+          AND anno_fonte = 2026 AND stato_match = 'coerente'
     """) == 1
+
+
+def test_links_serie_annuale(con):
+    # ANAC e RNA sono panel 2020-2026; gli altri tre restano snapshot 2026.
+    for fonte in ("anac", "rna"):
+        assert val(con, f"SELECT COUNT(DISTINCT anno_fonte) FROM l WHERE fonte_esterna = '{fonte}'") == 7
+        assert val(con, f"SELECT MIN(anno_fonte) FROM l WHERE fonte_esterna = '{fonte}'") == 2020
+        assert val(con, f"SELECT MAX(anno_fonte) FROM l WHERE fonte_esterna = '{fonte}'") == 2026
+    for fonte in ("bdap", "ipa", "siope"):
+        assert val(con, f"SELECT COUNT(DISTINCT anno_fonte) FROM l WHERE fonte_esterna = '{fonte}'") == 1
+    # almeno una società presente in 3 anni ANAC diversi
+    assert val(con, """
+        SELECT COUNT(*) FROM (
+            SELECT cf_societa FROM l WHERE fonte_esterna = 'anac' GROUP BY 1 HAVING COUNT(*) >= 3
+        )
+    """) > 0

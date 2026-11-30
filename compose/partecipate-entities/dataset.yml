@@ -40,13 +40,13 @@ support:
     repo: appalti-pubblici
     slug: anac_bandi_gara
     layer: clean
-    years: [2023]
+    years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
   - name: rna_aiuti_stato
     type: external
     repo: rna-aiuti-stato
     slug: rna_aiuti_stato
     layer: clean
-    years: [2023]
+    years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
   - name: siope_anag_enti_seed
     type: external
     repo: open-siope
@@ -87,9 +87,9 @@ mart:
       mart_entity_links:
         required_columns: [cf_societa, fonte_esterna, chiave_esterna, tipo_chiave,
                            stato_match, provenienza]
-        primary_key: [cf_societa, fonte_esterna]
-        not_null: [cf_societa, fonte_esterna, chiave_esterna, stato_match, provenienza]
-        min_rows: 14000
+        primary_key: [cf_societa, fonte_esterna, anno_fonte]
+        not_null: [cf_societa, fonte_esterna, anno_fonte, chiave_esterna, stato_match, provenienza]
+        min_rows: 40000
 
 validation:
   fail_on_error: true

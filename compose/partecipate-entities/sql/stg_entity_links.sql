@@ -33,22 +33,22 @@ WITH src AS (
     SELECT
         'anac',
         'stazione appaltante',
-        2023,
+        CAST(REGEXP_EXTRACT(filename, '/(\d{4})/', 1) AS INTEGER),
         'clean:anac_bandi_gara.denominazione_amministrazione_appaltante',
         REGEXP_REPLACE(CAST(cf_amministrazione_appaltante AS VARCHAR), '[^0-9]', '', 'g'),
         CAST(denominazione_amministrazione_appaltante AS VARCHAR)
-    FROM read_parquet('{support.anac_bandi_gara.path}')
+    FROM read_parquet({support.anac_bandi_gara.clean}, filename = true)
 
     UNION ALL
 
     SELECT
         'rna',
         'beneficiario aiuto',
-        2023,
+        CAST(REGEXP_EXTRACT(filename, '/(\d{4})/', 1) AS INTEGER),
         'clean:rna_aiuti_stato.denominazione_beneficiario',
         REGEXP_REPLACE(CAST(codice_fiscale_beneficiario AS VARCHAR), '[^0-9]', '', 'g'),
         CAST(denominazione_beneficiario AS VARCHAR)
-    FROM read_parquet('{support.rna_aiuti_stato.path}')
+    FROM read_parquet({support.rna_aiuti_stato.clean}, filename = true)
 
     UNION ALL
 

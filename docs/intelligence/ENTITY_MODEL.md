@@ -17,7 +17,7 @@ SIOPE.
 |---|---|---|
 | `partecipate_entities` | una riga per società | dimensione identità |
 | `partecipate_entity_names` | una riga per variante di denominazione | storia del nome |
-| `partecipate_entity_links` | una riga per collegamento a fonte esterna | provenienza delle corrispondenze |
+| `partecipate_entity_links` | una riga per collegamento a fonte esterna e anno | provenienza delle corrispondenze |
 | `mart_participation_panel` | ente × società × anno | unità di analisi (invariata) |
 
 ## 2. Perché servono tre artefatti e non uno
@@ -95,13 +95,17 @@ Sui 9.336 CF numerici il checksum italiano è valido per **tutti**: 0 errori. Il
 
 ## 6. `partecipate_entity_links`
 
+Chiave: `(cf_societa, fonte_esterna, anno_fonte)`. Per le fonti annuali (ANAC, RNA)
+la tabella è un panel di presenza 2020-2026; per gli snapshot (BDAP, IPA, SIOPE)
+ha una sola annualità.
+
 | Colonna | Tipo | Semantica |
 |---|---|---|
 | `cf_societa` | VARCHAR | FK |
 | `fonte_esterna` | VARCHAR | `bdap`, `ipa`, `anac`, `rna`, `siope` |
 | `chiave_esterna` | VARCHAR | CF o codice dell'ente nella fonte |
 | `tipo_chiave` | VARCHAR | `fiscal_code`, `codice_ipa`, `codice_siope`, `id_ente`, `codice_istat_s13` |
-| `anno_fonte` | INTEGER | anno dello snapshot |
+| `anno_fonte` | INTEGER | anno dell'osservazione nella fonte |
 | `metodo_match` | VARCHAR | `cf_esatto`, `cf_esatto_nome_coerente`, `cf_esatto_nome_discorde`, `bridge_bdap` |
 | `stato_match` | VARCHAR | `verificato`, `coerente`, `da_verificare`, `ambiguo`, `errato` |
 | `provenienza` | VARCHAR | file, tabella e colonna di origine |
@@ -125,6 +129,12 @@ Regole:
 
 BDAP è la bridge table: espone `codice_ente_ipa`, `codice_ente_siope`,
 `codice_ente_istat_s13` e `id_ente`, quindi collega MEF a IPA e SIOPE.
+
+Sull'intero panel 2020-2026 (implementazione al 2026-11-30) i collegamenti sono
+46.398: ANAC 17.344 su 7 annualità, RNA 18.790 su 7 annualità, BDAP 7.433,
+IPA 2.281, SIOPE 550. L'unione delle annualità porta la copertura da 2.337 a
+3.491 società per ANAC e da 3.398 a 5.573 per RNA: la sola annualità 2023
+perdeva circa metà delle società collegate.
 
 ## 8. Controlli di unicità e qualità (accettazione)
 
