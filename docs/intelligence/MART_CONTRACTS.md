@@ -98,7 +98,10 @@ Chiave: `(cf_ente, cf_societa, anno, tipo_flusso)`. Anni: `[2020..2023]`.
 |---|---|---|
 | `corrispettivo_servizio` | oneri > 0 e oneri = importo_servizi | 2.313 |
 | `onere_non_classificato` | oneri > 0 e (servizi = 0 o oneri ≠ servizi) | 3.076 |
-| `servizio_senza_onere` | oneri = 0 e importo_servizi > 0 | 9.465 |
+| `servizio_oneri_non_riportati` | oneri NULL e importo_servizi > 0 | 9.465 |
+
+Zero espliciti non esistono: 0 righe con oneri = 0 e servizi > 0. Il campo vuoto non distingue
+"nessun onere" da "non comunicato", quindi la classe si chiama `non_riportati`, non `senza_onere`.
 
 Contributi e ricapitalizzazioni **non** sono distinguibili dal MEF: non si creano categorie.
 Restano `not_available` finché non esiste una fonte che li separi.
@@ -109,11 +112,12 @@ Restano `not_available` finché non esiste una fonte che li separi.
 | `importo_impegnato` | BIGINT | valorizzato per i tipi con oneri |
 | `importo_pagato_residui` | BIGINT | valorizzato per i tipi con oneri |
 | `importo_pagato_competenza` | BIGINT | valorizzato per i tipi con oneri |
-| `importo_servizio` | BIGINT | valorizzato per `corrispettivo_servizio` e `servizio_senza_onere` |
+| `importo_servizio` | BIGINT | valorizzato quando > 0, per tutti i tipi |
 | `regola_classificazione` | VARCHAR | testo della regola applicata |
 | `fonte`, `anno_rilevazione` | VARCHAR, INTEGER | provenienza |
 
-**Gli importi non sono sommabili tra tipi diversi**: è la regola che evita il doppio conteggio.
+**Gli importi non sono sommabili tra tipi né tra colonne**: per `corrispettivo_servizio`
+`importo_impegnato` e `importo_servizio` sono lo stesso denaro.
 
 ## 5. Provenienza e conflitti
 
@@ -129,8 +133,8 @@ I 10 valori divergenti non possono stare nel panel (chiave unica). Vanno in una 
 | T2 unicità partecipazione | `count(*) = count(distinct cf_ente, cf_societa, anno)`; 210.145 |
 | T3 unicità flussi | `count(*) = count(distinct cf_ente, cf_societa, anno, tipo_flusso)` |
 | T4 copertura | 2023: 6.765 `stato_finanziario = observed` (include i 584 CO.F con entrate), 6.270 con `valore_produzione` |
-| T5 somma oneri | 2023: €21,45 mld ± 0,01 |
-| T6 partizione flussi | 2023: 2.313 + 3.076 + 9.465 + 38.802 = 53.656 righe clean |
+| T5 somme flussi | 2023: `importo_impegnato` = 21.453.964.813, `importo_servizio` = 14.407.208.039 |
+| T6 partizione flussi | 2023: 2.313 + 3.076 + 9.465 = 14.854 righe flusso |
 | T7 conflitti | i 10 divergenti presenti in `mart_entity_source_conflicts` |
 | T8 concentrazione | top 1 = 35,5% ± 0,1; nessun output di ranking |
 | T9 stati | nessun NULL senza `stato_*` valorizzato |
