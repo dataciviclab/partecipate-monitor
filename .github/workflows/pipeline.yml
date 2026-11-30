@@ -20,7 +20,8 @@ jobs:
     uses: dataciviclab/.github/.github/workflows/pipeline-reusable.yml@main
     with:
       repo-slug: "partecipate-pubbliche"
-      run-command: "make run"
+      # Il compose legge i clean di mef_partecipazioni prodotti da `make run`.
+      run-command: "make run && make compose"
       python-extra-packages: '-e ".[pipeline]"'
       # I test leggono out/data/mart: girano dopo il run e, se falliscono,
       # bloccano sync GCS e registry.
