@@ -61,9 +61,14 @@ mart:
       sql: "sql/mart_entity_panel.sql"
       years: [2020, 2021, 2022, 2023]
       source_layer: clean
+    - name: "mart_participation_panel"
+      sql: "sql/mart_participation_panel.sql"
+      years: [2020, 2021, 2022, 2023]
+      source_layer: clean
   required_tables:
     - "mart_partecipate"
     - "mart_entity_panel"
+    - "mart_participation_panel"
   validate:
     table_rules:
       mart_partecipate:
@@ -75,6 +80,13 @@ mart:
         primary_key: [cf, anno]
         not_null: [cf, anno]
         min_rows: 30000
+        ranges:
+          anno: { min: 2020, max: 2023 }
+      mart_participation_panel:
+        required_columns: [cf_ente, cf_societa, anno, tipo_controllo]
+        primary_key: [cf_ente, cf_societa, anno]
+        not_null: [cf_ente, cf_societa, anno]
+        min_rows: 200000
         ranges:
           anno: { min: 2020, max: 2023 }
 
