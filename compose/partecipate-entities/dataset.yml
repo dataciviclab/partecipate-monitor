@@ -1,0 +1,57 @@
+root: "../../out"
+schema_version: 1
+
+dataset:
+  name: "partecipate_entities"
+  source_id: "dataciviclab_composite"
+  tags: [finanza-pubblica, partecipate, identita, compose]
+  category: finanza-pubblica
+  description: "Dimensione identità delle società partecipate: una riga per CF, storia delle denominazioni"
+  years: [2026]
+  time_coverage: {start_year: 2020, end_year: 2023}
+
+# Mart-only compose: nessun raw/clean. I clean MEF sono locali (stesso repo).
+# Nota: `type: dataset` non è utilizzabile qui perché il resolver si aspetta
+# anche i mart per-anno, mentre i mart multi-anno di mef_partecipazioni sono
+# flat (out/data/mart/mef_partecipazioni/<tabella>.parquet). Con `type: file`
+# si riusa l'output locale senza toccare il toolkit. I registri esterni
+# entrano nella seconda fase con `type: external`.
+support:
+  - name: mef_2020
+    type: file
+    path: "../../out/data/clean/mef_partecipazioni/2020/mef_partecipazioni_2020_clean.parquet"
+  - name: mef_2021
+    type: file
+    path: "../../out/data/clean/mef_partecipazioni/2021/mef_partecipazioni_2021_clean.parquet"
+  - name: mef_2022
+    type: file
+    path: "../../out/data/clean/mef_partecipazioni/2022/mef_partecipazioni_2022_clean.parquet"
+  - name: mef_2023
+    type: file
+    path: "../../out/data/clean/mef_partecipazioni/2023/mef_partecipazioni_2023_clean.parquet"
+
+mart:
+  tables:
+    - name: "mart_partecipate_entities"
+      sql: "sql/mart_entities.sql"
+    - name: "mart_entity_names"
+      sql: "sql/mart_entity_names.sql"
+  required_tables:
+    - "mart_partecipate_entities"
+    - "mart_entity_names"
+  validate:
+    table_rules:
+      mart_partecipate_entities:
+        required_columns: [cf_societa, denominazione_corrente, anno_prima_osservazione,
+                           anno_ultima_osservazione, n_denominazioni, stato_identificazione]
+        primary_key: [cf_societa]
+        not_null: [cf_societa, denominazione_corrente, stato_identificazione]
+        min_rows: 9000
+      mart_entity_names:
+        required_columns: [cf_societa, denominazione, anno_da, fonte]
+        primary_key: [cf_societa, denominazione, anno_da]
+        not_null: [cf_societa, denominazione, anno_da]
+        min_rows: 9000
+
+validation:
+  fail_on_error: true

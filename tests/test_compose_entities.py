@@ -1,0 +1,120 @@
+"""Contratto del compose partecipate_entities (vedi docs/intelligence/ENTITY_MODEL.md).
+
+I numeri attesi sono misurati sul clean MEF 2020-2023 al 2026-11-30.
+Se cambiano, il test deve fallire: sono regressioni, non soglie.
+"""
+
+from pathlib import Path
+
+import duckdb
+import pytest
+
+ROOT = Path(__file__).parents[1]
+MART = ROOT / "out/data/mart/partecipate_entities/2026"
+
+
+@pytest.fixture(scope="module")
+def con():
+    if not MART.exists():
+        pytest.skip(f"compose non eseguito: {MART}")
+    c = duckdb.connect()
+    c.execute(f"CREATE VIEW e AS SELECT * FROM read_parquet('{MART}/mart_partecipate_entities.parquet')")
+    c.execute(f"CREATE VIEW n AS SELECT * FROM read_parquet('{MART}/mart_entity_names.parquet')")
+    return c
+
+
+def val(con, sql):
+    return con.execute(sql).fetchone()[0]
+
+
+def cf_valid(cf: str) -> bool:
+    if len(cf) != 11 or not cf.isdigit():
+        return False
+    tot = 0
+    for i, ch in enumerate(cf[:10]):
+        d = int(ch)
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        tot += d
+    return (10 - tot % 10) % 10 == int(cf[10])
+
+
+def test_conteggi(con):
+    assert val(con, "SELECT COUNT(*) FROM e") == 9387
+    assert val(con, "SELECT COUNT(*) FROM n") == 11420
+
+
+def test_chiave_univoca(con):
+    assert val(con, "SELECT COUNT(*) FROM (SELECT cf_societa FROM e GROUP BY 1 HAVING COUNT(*) > 1)") == 0
+
+
+def test_ogni_entita_ha_un_nome(con):
+    assert val(con, """
+        SELECT COUNT(*) FROM e
+        WHERE cf_societa NOT IN (SELECT cf_societa FROM n)
+    """) == 0
+
+
+def test_stato_identificazione(con):
+    attesi = {
+        "verificato": 9336,
+        "non_verificato": 36,
+        "non_standard": 9,
+        "segnaposto": 6,
+    }
+    for stato, atteso in attesi.items():
+        assert val(con, f"SELECT COUNT(*) FROM e WHERE stato_identificazione = '{stato}'") == atteso, stato
+
+
+def test_checksum_cf_verificati(con):
+    cfs = [r[0] for r in con.execute("SELECT cf_societa FROM e WHERE stato_identificazione = 'verificato'").fetchall()]
+    assert len(cfs) == 9336
+    assert [cf for cf in cfs if not cf_valid(cf)] == []
+
+
+def test_n_denominazioni_coerente(con):
+    # n_denominazioni conta le forme distinte; names può avere più righe se un
+    # nome scompare e riappare (201 CF al 2026-11-30: A → B → A).
+    assert val(con, """
+        SELECT COUNT(*) FROM e
+        WHERE n_denominazioni <> (
+            SELECT COUNT(DISTINCT denominazione) FROM n WHERE n.cf_societa = e.cf_societa
+        )
+    """) == 0
+    assert val(con, """
+        SELECT COUNT(*) FROM (SELECT n_denominazioni, COUNT(*) c FROM e GROUP BY 1)
+        WHERE n_denominazioni NOT IN (1, 2, 3, 4)
+    """) == 0
+
+
+def test_intervalli_nomi(con):
+    assert val(con, "SELECT COUNT(*) FROM n WHERE anno_a IS NOT NULL AND anno_a < anno_da") == 0
+    # nessuna sovrapposizione tra nomi diversi dello stesso CF
+    assert val(con, """
+        SELECT COUNT(*) FROM n a
+        JOIN n b ON a.cf_societa = b.cf_societa AND a.denominazione < b.denominazione
+        WHERE a.anno_da <= COALESCE(b.anno_a, 9999)
+          AND b.anno_da <= COALESCE(a.anno_a, 9999)
+    """) == 0
+
+
+def test_caso_rinomina(con):
+    rows = con.execute("""
+        SELECT denominazione, anno_da, anno_a FROM n
+        WHERE cf_societa = '01834320689' ORDER BY anno_da
+    """).fetchall()
+    assert rows == [
+        ("FARMACIA COMUNALE DI CITTA' SANT'ANGELO S.R.L.", 2020, 2021),
+        ("TRIBUZIO MOBILITY SRL", 2022, None),
+    ]
+
+
+def test_nessun_forward_fill(con):
+    # anno_prima <= anno_ultima e anni osservati coerenti con l'intervallo
+    assert val(con, "SELECT COUNT(*) FROM e WHERE anno_prima_osservazione > anno_ultima_osservazione") == 0
+    assert val(con, """
+        SELECT COUNT(*) FROM e
+        WHERE n_anni_osservati > anno_ultima_osservazione - anno_prima_osservazione + 1
+    """) == 0

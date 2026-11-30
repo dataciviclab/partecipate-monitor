@@ -4,8 +4,9 @@ PYTHON ?= python
 PREFIX = partecipate-pubbliche
 
 DATASETS := $(shell find datasets -name dataset.yml 2>/dev/null | sort)
+COMPOSE := $(shell find compose -name dataset.yml 2>/dev/null | sort)
 
-.PHONY: run check test registry registry-write dashboard clean help
+.PHONY: run check test compose registry registry-write dashboard clean help
 
 run:
 	@for f in $(DATASETS); do \
@@ -18,6 +19,13 @@ check:
 		$(TOOLKIT) run preflight --config "$$f" > /dev/null 2>&1 || exit 1; \
 	done
 	@echo "All configs valid"
+
+# Mart-only compose: richiede i clean locali di mef_partecipazioni (`make run`).
+compose:
+	@for f in $(COMPOSE); do \
+		echo "=== $$f ==="; \
+		$(TOOLKIT) run mart -c "$(CURDIR)/$$f" -y 2026 || exit 1; \
+	done
 
 # Contratti dei mart: richiede out/data/mart (gira dopo `make run`, non in check).
 test:
