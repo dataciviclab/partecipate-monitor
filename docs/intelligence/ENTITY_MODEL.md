@@ -138,8 +138,8 @@ BDAP è la bridge table: espone `codice_ente_ipa`, `codice_ente_siope`,
 `codice_ente_istat_s13` e `id_ente`, quindi collega MEF a IPA e SIOPE.
 
 Sull'intero panel 2020-2026 (implementazione al 2026-11-30) i collegamenti sono
-46.398: ANAC 17.344 su 7 annualità, RNA 18.790 su 7 annualità, BDAP 7.433,
-IPA 2.281, SIOPE 550. L'unione delle annualità porta la copertura da 2.337 a
+46.398 **presenze** (cf × fonte × anno, non società distinte): ANAC 17.344 su 7
+annualità, RNA 18.790 su 7 annualità, BDAP 7.433, IPA 2.281, SIOPE 550. L'unione delle annualità porta la copertura da 2.337 a
 3.491 società per ANAC e da 3.398 a 5.573 per RNA: la sola annualità 2023
 perdeva circa metà delle società collegate.
 
