@@ -53,13 +53,20 @@ esterno è una relazione con provenienza.**
 | `n_anni_osservati` | INTEGER | anni distinti con almeno un dato |
 | `n_denominazioni` | INTEGER | varianti distinte osservate |
 | `n_enti_partecipanti_max` | INTEGER | massimo numero di enti soci in un anno |
-| `controllo_pubblico_ultimo` | BOOLEAN | ultima osservazione |
-| `controllo_dichiarato_ultimo` | BOOLEAN | `tipo_controllo` valorizzato nell'ultima osservazione; `false` = non dichiarato, non assenza di controllo |
+| `controllo_pubblico_ultimo` | BOOLEAN | almeno un ente, nell'ultimo anno, dichiara un controllo ≠ `nessuno` |
+| `controllo_dichiarato_ultimo` | BOOLEAN | almeno un ente, nell'ultimo anno, dichiara `tipo_controllo`; `false` = non dichiarato |
 | `regione_sede_corrente` | VARCHAR | ultima osservazione |
 | `divisione_ateco_corrente` | VARCHAR | ultima osservazione |
 | `stato_identificazione` | VARCHAR | vedi §5 |
 | `fonte` | VARCHAR | `mef_partecipazioni` |
 | `anno_rilevazione` | INTEGER | anno del dato MEF usato |
+
+**Regola del controllo (ultimo anno).** Gli attributi societari sono presi
+nell'ultimo anno osservato. Il controllo è per relazione ente-società, quindi
+nello stesso anno enti diversi possono dichiarare cose diverse (1.695 CF nel
+2026-11-30): la regola è "almeno un ente dichiara". Non si usa `ARG_MAX`, che
+salta i NULL e può pescare un anno precedente. Misurato: 7.127 CF con almeno
+una dichiarazione, 2.260 senza; 4.195 con almeno un controllo ≠ `nessuno`.
 
 ## 4. `partecipate_entity_names`
 
@@ -123,6 +130,11 @@ Regole:
 - un link è **per fonte e per relazione**, non un flag globale "match";
 - `stato_match = errato` si conserva: serve a non ripetere l'errore;
 - nessun link dedotto dal nome.
+
+`ambiguo` = la fonte associa più **nomi normalizzati** allo stesso CF: le
+varianti di scrittura (`ACME S.P.A.` / `ACME SPA`) non contano. Misurato al
+2026-11-30: ANAC 380, RNA 1.058, BDAP 1, SIOPE 5, IPA 0. Con i nomi grezzi
+sarebbero 1.041 e 1.652: la differenza è tutta punteggiatura e forme legali.
 
 ## 7. Copertura misurata (base 2023, 7.946 CF a 11 cifre)
 

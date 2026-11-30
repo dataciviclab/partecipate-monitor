@@ -28,15 +28,36 @@ enti AS (
     GROUP BY cf, anno
 ),
 
+ultimo_anno AS (
+    SELECT cf, MAX(anno) AS anno_ultimo
+    FROM base
+    GROUP BY cf
+),
+
 ultimo AS (
+    -- Solo l'ultimo anno. Gli attributi societari sono presi con MAX (una
+    -- scelta deterministica se due enti scrivono forme diverse); il controllo
+    -- è aggregato per ente, perché nello stesso anno enti diversi possono
+    -- dichiarare cose diverse. Regola: "almeno un ente dichiara".
+    SELECT
+        b.cf,
+        MAX(b.denominazione) AS denominazione_corrente,
+        MAX(b.forma_giuridica) AS forma_giuridica_corrente,
+        MAX(b.stato_giuridico) AS stato_giuridico_corrente,
+        MAX(b.regione_sede) AS regione_sede_corrente,
+        MAX(b.divisione_ateco) AS divisione_ateco_corrente,
+        COUNT(b.tipo_controllo) > 0 AS controllo_dichiarato_ultimo,
+        COUNT(*) FILTER (
+            WHERE b.tipo_controllo IS NOT NULL AND b.tipo_controllo <> 'nessuno'
+        ) > 0 AS controllo_pubblico_ultimo
+    FROM base b
+    JOIN ultimo_anno u ON u.cf = b.cf AND b.anno = u.anno_ultimo
+    GROUP BY b.cf
+),
+
+storico AS (
     SELECT
         cf,
-        ARG_MAX(denominazione, anno) AS denominazione_corrente,
-        ARG_MAX(forma_giuridica, anno) AS forma_giuridica_corrente,
-        ARG_MAX(stato_giuridico, anno) AS stato_giuridico_corrente,
-        ARG_MAX(regione_sede, anno) AS regione_sede_corrente,
-        ARG_MAX(divisione_ateco, anno) AS divisione_ateco_corrente,
-        ARG_MAX(tipo_controllo, anno) AS tipo_controllo_ultimo,
         MIN(anno) AS anno_prima_osservazione,
         MAX(anno) AS anno_ultima_osservazione,
         COUNT(DISTINCT anno) AS n_anni_osservati,
@@ -56,14 +77,13 @@ SELECT
     u.denominazione_corrente,
     u.forma_giuridica_corrente,
     u.stato_giuridico_corrente,
-    u.anno_prima_osservazione,
-    u.anno_ultima_osservazione,
-    u.n_anni_osservati,
-    u.n_denominazioni,
+    s.anno_prima_osservazione,
+    s.anno_ultima_osservazione,
+    s.n_anni_osservati,
+    s.n_denominazioni,
     e.n_enti_partecipanti_max,
-    COALESCE(u.tipo_controllo_ultimo IS NOT NULL AND u.tipo_controllo_ultimo <> 'nessuno', false)
-        AS controllo_pubblico_ultimo,
-    (u.tipo_controllo_ultimo IS NOT NULL) AS controllo_dichiarato_ultimo,
+    u.controllo_pubblico_ultimo,
+    u.controllo_dichiarato_ultimo,
     u.regione_sede_corrente,
     u.divisione_ateco_corrente,
     CASE
@@ -79,5 +99,6 @@ SELECT
     'mef_partecipazioni' AS fonte,
     2026 AS anno_rilevazione
 FROM ultimo u
+JOIN storico s USING (cf)
 JOIN enti_max e USING (cf)
 ORDER BY u.cf

@@ -143,7 +143,7 @@ def test_links_chiave_e_provenienza(con):
 
 
 def test_links_ambigui(con):
-    attesi = {"rna": 1652, "anac": 1041, "siope": 5, "bdap": 1, "ipa": 0}
+    attesi = {"rna": 1058, "anac": 380, "siope": 5, "bdap": 1, "ipa": 0}
     for fonte, atteso in attesi.items():
         assert val(con, f"SELECT COUNT(*) FROM l WHERE fonte_esterna = '{fonte}' AND stato_match = 'ambiguo'") == atteso, fonte
 
@@ -180,14 +180,25 @@ def test_links_serie_annuale(con):
 
 
 def test_controllo_dichiarato(con):
-    # Allineato a mart_participation_panel.controllo_dichiarato (#23):
-    # false = tipo_controllo non dichiarato nell'ultimo anno, non assenza di controllo.
-    assert val(con, "SELECT COUNT(*) FROM e WHERE controllo_dichiarato_ultimo") == 7191
-    assert val(con, "SELECT COUNT(*) FROM e WHERE NOT controllo_dichiarato_ultimo") == 2196
+    # Regola: aggregazione sull'ultimo anno per ente ("almeno un ente dichiara"),
+    # non ARG_MAX che salta i NULL e pesca un anno precedente.
+    assert val(con, "SELECT COUNT(*) FROM e WHERE controllo_dichiarato_ultimo") == 7127
+    assert val(con, "SELECT COUNT(*) FROM e WHERE NOT controllo_dichiarato_ultimo") == 2260
+    assert val(con, "SELECT COUNT(*) FROM e WHERE controllo_pubblico_ultimo") == 4195
     assert val(con, """
         SELECT COUNT(*) FROM e
         WHERE controllo_pubblico_ultimo AND NOT controllo_dichiarato_ultimo
     """) == 0
+    # regressione: ultimo anno senza dichiarazione, un anno prima sì.
+    assert con.execute("""
+        SELECT controllo_dichiarato_ultimo, controllo_pubblico_ultimo
+        FROM e WHERE cf = '02745550794'
+    """).fetchall() == [(False, False)]
+    # misto nello stesso anno: 8 "nessuno" + 3 controlli → pubblico true.
+    assert con.execute("""
+        SELECT controllo_dichiarato_ultimo, controllo_pubblico_ultimo
+        FROM e WHERE cf = '00035130079'
+    """).fetchall() == [(True, True)]
 
 
 def test_varianti_v1(con):

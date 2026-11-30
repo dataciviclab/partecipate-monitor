@@ -1,9 +1,10 @@
 -- stg_entity_links — aggregazione interna delle 5 fonti esterne
 --
--- Una riga per (fonte, chiave esterna): chiave normalizzata a sole cifre,
--- nome scelto in modo deterministico e conteggio dei nomi distinti.
--- `n_nomi_fonte > 1` è un'ambiguità della fonte: la userà mart_entity_links
--- per lo stato `ambiguo`.
+-- Una riga per (fonte, chiave esterna, anno): chiave normalizzata a sole
+-- cifre, nome scelto in modo deterministico, conteggio dei nomi **normalizzati**
+-- distinti (non grezzi: "ACME S.P.A." e "ACME SPA" sono la stessa forma).
+-- `n_nomi_fonte > 1` è un'ambiguità reale della fonte: la userà
+-- mart_entity_links per lo stato `ambiguo`.
 --
 -- internal: true — materializzata in out/ ma fuori dal contratto pubblico.
 
@@ -33,7 +34,7 @@ WITH src AS (
     SELECT
         'anac',
         'stazione appaltante',
-        CAST(REGEXP_EXTRACT(filename, '/(\d{4})/', 1) AS INTEGER),
+        CAST(REGEXP_EXTRACT(REPLACE(filename, CHR(92), '/'), '/(\d{4})/', 1) AS INTEGER),
         'clean:anac_bandi_gara.denominazione_amministrazione_appaltante',
         REGEXP_REPLACE(CAST(cf_amministrazione_appaltante AS VARCHAR), '[^0-9]', '', 'g'),
         CAST(denominazione_amministrazione_appaltante AS VARCHAR)
@@ -44,7 +45,7 @@ WITH src AS (
     SELECT
         'rna',
         'beneficiario aiuto',
-        CAST(REGEXP_EXTRACT(filename, '/(\d{4})/', 1) AS INTEGER),
+        CAST(REGEXP_EXTRACT(REPLACE(filename, CHR(92), '/'), '/(\d{4})/', 1) AS INTEGER),
         'clean:rna_aiuti_stato.denominazione_beneficiario',
         REGEXP_REPLACE(CAST(codice_fiscale_beneficiario AS VARCHAR), '[^0-9]', '', 'g'),
         CAST(denominazione_beneficiario AS VARCHAR)
@@ -60,6 +61,33 @@ WITH src AS (
         REGEXP_REPLACE(CAST(codice_fiscale AS VARCHAR), '[^0-9]', '', 'g'),
         CAST(denominazione_ente AS VARCHAR)
     FROM read_parquet('{support.siope_anag_enti_seed.path}')
+),
+
+norm AS (
+    -- Se la fonte espone il CF come numero, il cast perde gli zeri iniziali:
+    -- un codice di 10 cifre viene riportato a 11. Nessun CF viene scartato
+    -- in silenzio per questo motivo.
+    SELECT
+        fonte_esterna,
+        ruolo,
+        anno_fonte,
+        provenienza,
+        CASE
+            WHEN LENGTH(chiave_esterna) = 10 AND REGEXP_MATCHES(chiave_esterna, '^[0-9]+$')
+                THEN LPAD(chiave_esterna, 11, '0')
+            ELSE chiave_esterna
+        END AS chiave_esterna,
+        nome_fonte,
+        TRIM(REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                REGEXP_REPLACE(UPPER(nome_fonte), '[^A-Z0-9 ]', ' ', 'g'),
+                '\b(S P A|S R L|S C A R L|S C R L|S N C|S A S|SPA|SRL|SCARL|SCRL|SNC|SAS|'
+                'SOCIETA|COOPERATIVA|COOP|CONSORZIO|FONDAZIONE|ISTITUZIONE|AZIENDA|ENTE|'
+                'IN LIQUIDAZIONE)\b', ' ', 'g'
+            ),
+            '\s+', ' ', 'g'
+        )) AS nome_norm
+    FROM src
 )
 
 SELECT
@@ -69,8 +97,9 @@ SELECT
     provenienza,
     chiave_esterna,
     MAX(nome_fonte) AS nome_fonte,
-    COUNT(DISTINCT nome_fonte) AS n_nomi_fonte
-FROM src
+    MAX(nome_norm) AS nome_norm,
+    COUNT(DISTINCT nome_norm) AS n_nomi_fonte
+FROM norm
 WHERE LENGTH(chiave_esterna) = 11
   AND chiave_esterna IN (SELECT cf FROM mart_partecipate_entities)
 GROUP BY fonte_esterna, ruolo, anno_fonte, provenienza, chiave_esterna

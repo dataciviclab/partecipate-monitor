@@ -6,9 +6,9 @@ dataset:
   source_id: "dataciviclab_composite"
   tags: [finanza-pubblica, partecipate, identita, compose]
   category: finanza-pubblica
-  description: "Dimensione identità delle società partecipate: una riga per CF, storia delle denominazioni"
+  description: "Dimensione identità delle società partecipate: una riga per CF, storia delle denominazioni. Entità e nomi 2020-2023; link 2020-2026 (ANAC/RNA) e snapshot 2026"
   years: [2026]
-  time_coverage: {start_year: 2020, end_year: 2023}
+  time_coverage: {start_year: 2020, end_year: 2026}
 
 # Mart-only compose: nessun raw/clean. Il dataset MEF vive nello stesso repo,
 # quindi si riusa il suo config (`type: dataset`, path locale): richiede
@@ -54,6 +54,10 @@ support:
 
 mart:
   tables:
+    # Staging interno: nomi MEF normalizzati, letti da names e links.
+    - name: "stg_entity_names"
+      sql: "sql/stg_entity_names.sql"
+      internal: true
     - name: "mart_partecipate_entities"
       sql: "sql/mart_entities.sql"
     - name: "mart_entity_names"
