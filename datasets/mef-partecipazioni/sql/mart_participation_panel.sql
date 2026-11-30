@@ -66,6 +66,7 @@ SELECT
     quota_partecipazione_diretta,
     tipo_controllo,
     COALESCE(tipo_controllo IS NOT NULL AND tipo_controllo <> 'nessuno', false) AS controllo_pubblico,
+    (tipo_controllo IS NOT NULL) AS controllo_dichiarato,
     COALESCE(partecipazione_indiretta = 'SI', false) AS partecipazione_indiretta,
     COALESCE(appartenenza_perimetro_tusp = 'SI', false) AS perimetro_tusp,
     COALESCE(appartenenza_perimetro_revisione_periodica = 'SI', false) AS perimetro_revisione,

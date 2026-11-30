@@ -50,6 +50,8 @@ Chiave: `(cf, anno)`. Anni: `[2020, 2021, 2022, 2023]`. Righe attese: 32.519.
 | `flag_liquidazione` | BOOLEAN | stato = "In liquidazione volontaria o scioglimento" |
 | `flag_concorsuale` | BOOLEAN | stato = "Soggetta a procedure concorsuali" |
 | `flag_inattiva` | BOOLEAN | stato = "Inattiva" |
+| `flag_sospesa` | BOOLEAN | stato = "Sospesa" |
+| `flag_cessata` | BOOLEAN | stato = "Cessata" |
 | `fonte` | VARCHAR | `mef_partecipazioni` |
 | `anno_rilevazione` | INTEGER | anno del file sorgente |
 
@@ -72,7 +74,8 @@ Chiave: `(cf_ente, cf_societa, anno)`. Anni: `[2020..2023]`. Righe attese: 210.1
 | `regione_societa`, `provincia_societa`, `comune_societa` | VARCHAR | fonte |
 | `quota_partecipazione_diretta` | DOUBLE | fonte; NULL → `not_reported` |
 | `tipo_controllo` | VARCHAR | fonte |
-| `controllo_pubblico` | BOOLEAN | tipo in {solitario, congiunto, analogo}; escluso "nessuno" |
+| `controllo_pubblico` | BOOLEAN | tipo in {solitario, congiunto, analogo}; escluso "nessuno"; `false` anche se `tipo_controllo` è NULL → leggere con `controllo_dichiarato` |
+| `controllo_dichiarato` | BOOLEAN | `tipo_controllo` valorizzato; `false` = dato non dichiarato, non assenza di controllo |
 | `partecipazione_indiretta` | BOOLEAN | SI/NO |
 | `perimetro_tusp` | BOOLEAN | SI/NO |
 | `perimetro_revisione` | BOOLEAN | SI/NO |
