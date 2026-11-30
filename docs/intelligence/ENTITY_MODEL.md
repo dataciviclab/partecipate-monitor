@@ -1,6 +1,7 @@
 # ENTITY_MODEL — identità delle società partecipate
 
-Stato: **specifica approvata, non ancora implementata** (2026-11-30).
+Stato: **implementata** nel compose `compose/partecipate-entities/` (2026-11-30):
+9.387 entità, 11.420 varianti di nome, 46.398 collegamenti esterni.
 Riferimenti: `DATA_MODEL_GAPS.md`, `MART_CONTRACTS.md`.
 
 ## 1. Ruolo nel modello
