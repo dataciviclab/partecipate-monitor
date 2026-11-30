@@ -66,8 +66,9 @@ dichiarate. Nulla in questa cartella è una classifica o un giudizio su persone.
 ## 5. Come riprodurre
 
 ```bash
-toolkit run mart mef_partecipazioni   # rigenera i tre mart
-python -m pytest tests/ -q            # contratti dei mart
+toolkit run mart mef_partecipazioni   # rigenera i tre mart MEF
+make compose                          # entità, nomi e link (mart-only)
+make test                             # contratti dei mart e del compose
 ```
 
 Le analisi nazionali sono state prodotte con script in

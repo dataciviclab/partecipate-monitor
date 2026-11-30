@@ -1,0 +1,97 @@
+root: "../../out"
+schema_version: 1
+
+dataset:
+  name: "partecipate_entities"
+  source_id: "dataciviclab_composite"
+  tags: [finanza-pubblica, partecipate, identita, compose]
+  category: finanza-pubblica
+  description: "Dimensione identità delle società partecipate: una riga per CF, storia delle denominazioni. Entità e nomi 2020-2023; link 2020-2026 (ANAC/RNA) e snapshot 2026"
+  years: [2026]
+  time_coverage: {start_year: 2020, end_year: 2026}
+
+# Mart-only compose: nessun raw/clean. Il dataset MEF vive nello stesso repo,
+# quindi si riusa il suo config (`type: dataset`, path locale): richiede
+# toolkit#569, che riconosce i mart multi-anno flat. I registri esterni sono
+# dichiarati con `type: external` (repo+slug+layer).
+support:
+  - name: mef_partecipazioni
+    type: dataset
+    config: "../../datasets/mef-partecipazioni/dataset.yml"
+    years: [2020, 2021, 2022, 2023]
+  # Registri esterni: forma dichiarativa repo+slug+layer. Il path GCS lo
+  # risolve il registry del produttore (prefix incluso), non un URL cablato.
+  - name: bdap_anagrafe_enti
+    type: external
+    repo: dataset-incubator
+    slug: bdap_anagrafe_enti
+    layer: clean
+    years: [2026]
+  - name: ipa_enti
+    type: external
+    repo: indice-pa
+    slug: ipa_enti
+    layer: clean
+    years: [2026]
+  - name: anac_bandi_gara
+    type: external
+    repo: appalti-pubblici
+    slug: anac_bandi_gara
+    layer: clean
+    years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  - name: rna_aiuti_stato
+    type: external
+    repo: rna-aiuti-stato
+    slug: rna_aiuti_stato
+    layer: clean
+    years: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  - name: siope_anag_enti_seed
+    type: external
+    repo: open-siope
+    slug: siope_anag_enti_seed
+    layer: clean
+    years: [2026]
+
+mart:
+  tables:
+    # Staging interno: nomi MEF normalizzati, letti da names e links.
+    - name: "stg_entity_names"
+      sql: "sql/stg_entity_names.sql"
+      internal: true
+    - name: "mart_partecipate_entities"
+      sql: "sql/mart_entities.sql"
+    - name: "mart_entity_names"
+      sql: "sql/mart_entity_names.sql"
+    # Staging interno: una sola aggregazione delle 5 fonti esterne, letta da
+    # mart_entity_links. Non entra nel contratto pubblico (internal: true).
+    - name: "stg_entity_links"
+      sql: "sql/stg_entity_links.sql"
+      internal: true
+    - name: "mart_entity_links"
+      sql: "sql/mart_entity_links.sql"
+  required_tables:
+    - "mart_partecipate_entities"
+    - "mart_entity_names"
+    - "mart_entity_links"
+  validate:
+    table_rules:
+      mart_partecipate_entities:
+        required_columns: [cf, denominazione_corrente, controllo_dichiarato_ultimo, anno_prima_osservazione,
+                           anno_ultima_osservazione, n_denominazioni, stato_identificazione]
+        primary_key: [cf]
+        not_null: [cf, denominazione_corrente, stato_identificazione]
+        min_rows: 9000
+      mart_entity_names:
+        required_columns: [cf, denominazione, anno_da, fonte]
+        primary_key: [cf, denominazione, anno_da]
+        not_null: [cf, denominazione, anno_da]
+        min_rows: 9000
+      mart_entity_links:
+        required_columns: [cf, fonte_esterna, chiave_esterna, tipo_chiave,
+                           stato_match, provenienza]
+        primary_key: [cf, fonte_esterna, anno_fonte]
+        not_null: [cf, fonte_esterna, anno_fonte, chiave_esterna, stato_match, provenienza]
+        min_rows: 40000
+
+validation:
+  fail_on_error: true
