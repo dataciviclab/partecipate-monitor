@@ -17,6 +17,9 @@ Data: 2026-11-30 · Evidenze: query GCS sui layer `clean`/`mart` · Specifica ve
 
 Panel economico e participation panel restano separati, collegati da identificativi e anno.
 
+La dimensione identità delle società e i collegamenti verso le fonti esterne sono
+specificati in `ENTITY_MODEL.md`.
+
 ## 1. Cosa c'è, al grano giusto
 
 | Dataset | Grano | Anni | Righe 2023 |
