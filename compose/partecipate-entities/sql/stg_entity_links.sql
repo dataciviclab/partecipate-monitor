@@ -72,5 +72,5 @@ SELECT
     COUNT(DISTINCT nome_fonte) AS n_nomi_fonte
 FROM src
 WHERE LENGTH(chiave_esterna) = 11
-  AND chiave_esterna IN (SELECT cf_societa FROM mart_partecipate_entities)
+  AND chiave_esterna IN (SELECT cf FROM mart_partecipate_entities)
 GROUP BY fonte_esterna, ruolo, anno_fonte, provenienza, chiave_esterna

@@ -9,7 +9,7 @@
 
 WITH base AS (
     SELECT
-        TRIM(REPLACE(REPLACE(partecipata_codice_fiscale, '[', ''), ']', '')) AS cf_societa,
+        TRIM(REPLACE(REPLACE(partecipata_codice_fiscale, '[', ''), ']', '')) AS cf,
         anno,
         NULLIF(TRIM(partecipata_denominazione), '') AS denominazione,
         NULLIF(TRIM(partecipata_forma_giuridica), '') AS forma_giuridica,
@@ -23,14 +23,14 @@ WITH base AS (
 ),
 
 enti AS (
-    SELECT cf_societa, anno, COUNT(DISTINCT cf_ente) AS n_enti
+    SELECT cf, anno, COUNT(DISTINCT cf_ente) AS n_enti
     FROM base
-    GROUP BY cf_societa, anno
+    GROUP BY cf, anno
 ),
 
 ultimo AS (
     SELECT
-        cf_societa,
+        cf,
         ARG_MAX(denominazione, anno) AS denominazione_corrente,
         ARG_MAX(forma_giuridica, anno) AS forma_giuridica_corrente,
         ARG_MAX(stato_giuridico, anno) AS stato_giuridico_corrente,
@@ -42,17 +42,17 @@ ultimo AS (
         COUNT(DISTINCT anno) AS n_anni_osservati,
         COUNT(DISTINCT denominazione) AS n_denominazioni
     FROM base
-    GROUP BY cf_societa
+    GROUP BY cf
 ),
 
 enti_max AS (
-    SELECT cf_societa, MAX(n_enti) AS n_enti_partecipanti_max
+    SELECT cf, MAX(n_enti) AS n_enti_partecipanti_max
     FROM enti
-    GROUP BY cf_societa
+    GROUP BY cf
 )
 
 SELECT
-    u.cf_societa,
+    u.cf,
     u.denominazione_corrente,
     u.forma_giuridica_corrente,
     u.stato_giuridico_corrente,
@@ -67,17 +67,17 @@ SELECT
     u.regione_sede_corrente,
     u.divisione_ateco_corrente,
     CASE
-        WHEN u.cf_societa IN (
+        WHEN u.cf IN (
             '0000000000000000', '000000000000EEEE',
             '02438750586XXXXX', '02438750586YYYYY',
             '0123456789000000', '1234567891023456'
         ) THEN 'segnaposto'
-        WHEN LENGTH(u.cf_societa) = 11 AND REGEXP_MATCHES(u.cf_societa, '^[0-9]+$') THEN 'verificato'
-        WHEN LENGTH(u.cf_societa) = 11 THEN 'non_standard'
+        WHEN LENGTH(u.cf) = 11 AND REGEXP_MATCHES(u.cf, '^[0-9]+$') THEN 'verificato'
+        WHEN LENGTH(u.cf) = 11 THEN 'non_standard'
         ELSE 'non_verificato'
     END AS stato_identificazione,
     'mef_partecipazioni' AS fonte,
     2026 AS anno_rilevazione
 FROM ultimo u
-JOIN enti_max e USING (cf_societa)
-ORDER BY u.cf_societa
+JOIN enti_max e USING (cf)
+ORDER BY u.cf

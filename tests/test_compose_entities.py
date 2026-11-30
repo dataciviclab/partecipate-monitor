@@ -48,13 +48,13 @@ def test_conteggi(con):
 
 
 def test_chiave_univoca(con):
-    assert val(con, "SELECT COUNT(*) FROM (SELECT cf_societa FROM e GROUP BY 1 HAVING COUNT(*) > 1)") == 0
+    assert val(con, "SELECT COUNT(*) FROM (SELECT cf FROM e GROUP BY 1 HAVING COUNT(*) > 1)") == 0
 
 
 def test_ogni_entita_ha_un_nome(con):
     assert val(con, """
         SELECT COUNT(*) FROM e
-        WHERE cf_societa NOT IN (SELECT cf_societa FROM n)
+        WHERE cf NOT IN (SELECT cf FROM n)
     """) == 0
 
 
@@ -70,7 +70,7 @@ def test_stato_identificazione(con):
 
 
 def test_checksum_cf_verificati(con):
-    cfs = [r[0] for r in con.execute("SELECT cf_societa FROM e WHERE stato_identificazione = 'verificato'").fetchall()]
+    cfs = [r[0] for r in con.execute("SELECT cf FROM e WHERE stato_identificazione = 'verificato'").fetchall()]
     assert len(cfs) == 9336
     assert [cf for cf in cfs if not cf_valid(cf)] == []
 
@@ -81,7 +81,7 @@ def test_n_denominazioni_coerente(con):
     assert val(con, """
         SELECT COUNT(*) FROM e
         WHERE n_denominazioni <> (
-            SELECT COUNT(DISTINCT denominazione) FROM n WHERE n.cf_societa = e.cf_societa
+            SELECT COUNT(DISTINCT denominazione) FROM n WHERE n.cf = e.cf
         )
     """) == 0
     assert val(con, """
@@ -95,7 +95,7 @@ def test_intervalli_nomi(con):
     # nessuna sovrapposizione tra nomi diversi dello stesso CF
     assert val(con, """
         SELECT COUNT(*) FROM n a
-        JOIN n b ON a.cf_societa = b.cf_societa AND a.denominazione < b.denominazione
+        JOIN n b ON a.cf = b.cf AND a.denominazione < b.denominazione
         WHERE a.anno_da <= COALESCE(b.anno_a, 9999)
           AND b.anno_da <= COALESCE(a.anno_a, 9999)
     """) == 0
@@ -104,7 +104,7 @@ def test_intervalli_nomi(con):
 def test_caso_rinomina(con):
     rows = con.execute("""
         SELECT denominazione, anno_da, anno_a FROM n
-        WHERE cf_societa = '01834320689' ORDER BY anno_da
+        WHERE cf = '01834320689' ORDER BY anno_da
     """).fetchall()
     assert rows == [
         ("FARMACIA COMUNALE DI CITTA' SANT'ANGELO S.R.L.", 2020, 2021),
@@ -131,14 +131,14 @@ def test_links_conteggi(con):
 def test_links_chiave_e_provenienza(con):
     assert val(con, """
         SELECT COUNT(*) FROM (
-            SELECT cf_societa, fonte_esterna, anno_fonte FROM l GROUP BY 1,2,3 HAVING COUNT(*) > 1
+            SELECT cf, fonte_esterna, anno_fonte FROM l GROUP BY 1,2,3 HAVING COUNT(*) > 1
         )
     """) == 0
     assert val(con, "SELECT COUNT(*) FROM l WHERE provenienza IS NULL OR provenienza = ''") == 0
     assert val(con, "SELECT COUNT(*) FROM l WHERE stato_match = 'verificato'") == 0
     assert val(con, """
         SELECT COUNT(*) FROM l
-        WHERE cf_societa NOT IN (SELECT cf_societa FROM e)
+        WHERE cf NOT IN (SELECT cf FROM e)
     """) == 0
 
 
@@ -152,13 +152,13 @@ def test_links_casi_noti(con):
     # fonte esterna con nome discorde: IPA associa il CF di Digitalog a Uirnet
     assert val(con, """
         SELECT COUNT(*) FROM l
-        WHERE cf_societa = '08645111009' AND fonte_esterna = 'ipa'
+        WHERE cf = '08645111009' AND fonte_esterna = 'ipa'
           AND anno_fonte = 2026 AND stato_match = 'da_verificare'
     """) == 1
     # match coerente su BDAP
     assert val(con, """
         SELECT COUNT(*) FROM l
-        WHERE cf_societa = '04748121003' AND fonte_esterna = 'bdap'
+        WHERE cf = '04748121003' AND fonte_esterna = 'bdap'
           AND anno_fonte = 2026 AND stato_match = 'coerente'
     """) == 1
 
@@ -174,7 +174,7 @@ def test_links_serie_annuale(con):
     # almeno una società presente in 3 anni ANAC diversi
     assert val(con, """
         SELECT COUNT(*) FROM (
-            SELECT cf_societa FROM l WHERE fonte_esterna = 'anac' GROUP BY 1 HAVING COUNT(*) >= 3
+            SELECT cf FROM l WHERE fonte_esterna = 'anac' GROUP BY 1 HAVING COUNT(*) >= 3
         )
     """) > 0
 

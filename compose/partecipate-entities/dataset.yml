@@ -74,21 +74,21 @@ mart:
   validate:
     table_rules:
       mart_partecipate_entities:
-        required_columns: [cf_societa, denominazione_corrente, controllo_dichiarato_ultimo, anno_prima_osservazione,
+        required_columns: [cf, denominazione_corrente, controllo_dichiarato_ultimo, anno_prima_osservazione,
                            anno_ultima_osservazione, n_denominazioni, stato_identificazione]
-        primary_key: [cf_societa]
-        not_null: [cf_societa, denominazione_corrente, stato_identificazione]
+        primary_key: [cf]
+        not_null: [cf, denominazione_corrente, stato_identificazione]
         min_rows: 9000
       mart_entity_names:
-        required_columns: [cf_societa, denominazione, anno_da, fonte]
-        primary_key: [cf_societa, denominazione, anno_da]
-        not_null: [cf_societa, denominazione, anno_da]
+        required_columns: [cf, denominazione, anno_da, fonte]
+        primary_key: [cf, denominazione, anno_da]
+        not_null: [cf, denominazione, anno_da]
         min_rows: 9000
       mart_entity_links:
-        required_columns: [cf_societa, fonte_esterna, chiave_esterna, tipo_chiave,
+        required_columns: [cf, fonte_esterna, chiave_esterna, tipo_chiave,
                            stato_match, provenienza]
-        primary_key: [cf_societa, fonte_esterna, anno_fonte]
-        not_null: [cf_societa, fonte_esterna, anno_fonte, chiave_esterna, stato_match, provenienza]
+        primary_key: [cf, fonte_esterna, anno_fonte]
+        not_null: [cf, fonte_esterna, anno_fonte, chiave_esterna, stato_match, provenienza]
         min_rows: 40000
 
 validation:

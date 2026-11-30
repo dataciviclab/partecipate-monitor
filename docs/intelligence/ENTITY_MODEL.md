@@ -43,7 +43,7 @@ esterno è una relazione con provenienza.**
 
 | Colonna | Tipo | Semantica |
 |---|---|---|
-| `cf_societa` | VARCHAR | chiave primaria, `semantic_type: fiscal_code` |
+| `cf` | VARCHAR | chiave primaria, `semantic_type: fiscal_code` |
 | `denominazione_corrente` | VARCHAR | nome dell'ultima osservazione |
 | `forma_giuridica_corrente` | VARCHAR | ultima osservazione |
 | `stato_giuridico_corrente` | VARCHAR | attiva, liquidazione, concorsuale, inattiva, cessata |
@@ -64,7 +64,7 @@ esterno è una relazione con provenienza.**
 
 | Colonna | Tipo | Semantica |
 |---|---|---|
-| `cf_societa` | VARCHAR | FK verso `partecipate_entities` |
+| `cf` | VARCHAR | FK verso `partecipate_entities` |
 | `denominazione` | VARCHAR | forma come riportata dalla fonte |
 | `denominazione_normalizzata` | VARCHAR | maiuscolo, senza forma giuridica, senza punteggiatura |
 | `anno_da` | INTEGER | primo anno in cui la forma è osservata |
@@ -96,13 +96,13 @@ Sui 9.336 CF numerici il checksum italiano è valido per **tutti**: 0 errori. Il
 
 ## 6. `partecipate_entity_links`
 
-Chiave: `(cf_societa, fonte_esterna, anno_fonte)`. Per le fonti annuali (ANAC, RNA)
+Chiave: `(cf, fonte_esterna, anno_fonte)`. Per le fonti annuali (ANAC, RNA)
 la tabella è un panel di presenza 2020-2026; per gli snapshot (BDAP, IPA, SIOPE)
 ha una sola annualità.
 
 | Colonna | Tipo | Semantica |
 |---|---|---|
-| `cf_societa` | VARCHAR | FK |
+| `cf` | VARCHAR | FK |
 | `fonte_esterna` | VARCHAR | `bdap`, `ipa`, `anac`, `rna`, `siope` |
 | `chiave_esterna` | VARCHAR | CF o codice dell'ente nella fonte |
 | `tipo_chiave` | VARCHAR | `fiscal_code`, `codice_ipa`, `codice_siope`, `id_ente`, `codice_istat_s13` |
@@ -141,9 +141,9 @@ perdeva circa metà delle società collegate.
 
 Il build è valido solo se:
 
-1. `cf_societa` è unico in `partecipate_entities`.
+1. `cf` è unico in `partecipate_entities`.
 2. Ogni entità ha almeno una riga in `partecipate_entity_names`.
-3. Ogni `cf_societa` dei link esiste in `partecipate_entities`.
+3. Ogni `cf` dei link esiste in `partecipate_entities`.
 4. Nessun link ha `stato_match = verificato` senza `provenienza`.
 5. Il numero di entità è uguale ai CF distinti del panel (9.387 al 2026-11-30).
 6. Le entità con `stato_identificazione = verificato` hanno checksum valido (0 eccezioni).

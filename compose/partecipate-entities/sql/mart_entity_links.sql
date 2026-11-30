@@ -1,6 +1,6 @@
 -- mart_entity_links — corrispondenze CF società → fonte esterna
 --
--- Una riga per (cf_societa, fonte_esterna). Non è un flag globale "match":
+-- Una riga per (cf, fonte_esterna). Non è un flag globale "match":
 -- ogni collegamento ha fonte, anno, provenienza e stato.
 --
 -- stato_match:
@@ -13,7 +13,7 @@
 
 WITH ent AS (
     SELECT
-        cf_societa,
+        cf,
         denominazione_corrente,
         TRIM(REGEXP_REPLACE(
             REGEXP_REPLACE(
@@ -30,7 +30,7 @@ WITH ent AS (
 joined AS (
     SELECT
         l.*,
-        e.cf_societa,
+        e.cf,
         e.nome_norm,
         TRIM(REGEXP_REPLACE(
             REGEXP_REPLACE(
@@ -42,7 +42,7 @@ joined AS (
             '\s+', ' ', 'g'
         )) AS fonte_norm
     FROM stg_entity_links l
-    JOIN ent e ON e.cf_societa = l.chiave_esterna
+    JOIN ent e ON e.cf = l.chiave_esterna
 ),
 
 classified AS (
@@ -61,7 +61,7 @@ classified AS (
 )
 
 SELECT
-    cf_societa,
+    cf,
     fonte_esterna,
     chiave_esterna,
     'fiscal_code' AS tipo_chiave,
@@ -75,4 +75,4 @@ SELECT
     provenienza,
     ruolo AS note
 FROM classified
-ORDER BY fonte_esterna, cf_societa
+ORDER BY fonte_esterna, cf
