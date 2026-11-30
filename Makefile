@@ -1,10 +1,11 @@
 # DataCivicLab — Partecipate Monitor
 TOOLKIT = toolkit
+PYTHON ?= python
 PREFIX = partecipate-pubbliche
 
 DATASETS := $(shell find datasets -name dataset.yml 2>/dev/null | sort)
 
-.PHONY: run check registry registry-write dashboard clean help
+.PHONY: run check test registry registry-write dashboard clean help
 
 run:
 	@for f in $(DATASETS); do \
@@ -17,6 +18,10 @@ check:
 		$(TOOLKIT) run preflight --config "$$f" > /dev/null 2>&1 || exit 1; \
 	done
 	@echo "All configs valid"
+
+# Contratti dei mart: richiede out/data/mart (gira dopo `make run`, non in check).
+test:
+	$(PYTHON) -m pytest tests/ -q
 
 registry:
 	$(TOOLKIT) registry build --prefix $(PREFIX)
