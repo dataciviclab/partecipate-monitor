@@ -113,7 +113,7 @@
         "mef_adempimenti__mart_adempimenti"
       ],
       "last_run": {
-        "at": "2026-11-30T16:06:19.128993+00:00",
+        "at": "2026-11-30T17:26:59.086694+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -577,7 +577,7 @@
         "mef_partecipazioni__mart_public_flows"
       ],
       "last_run": {
-        "at": "2026-11-30T16:07:17.404221+00:00",
+        "at": "2026-11-30T17:28:20.684077+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -759,7 +759,7 @@
         "mef_rappresentanti_partecipate__mart_rappresentanti"
       ],
       "last_run": {
-        "at": "2026-11-30T16:08:10.617128+00:00",
+        "at": "2026-11-30T17:29:27.094991+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
