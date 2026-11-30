@@ -45,7 +45,7 @@ Chiave: `(cf, anno)`. Anni: `[2020, 2021, 2022, 2023]`. Righe attese: 32.519.
 | `stato_addetti` | VARCHAR | `observed` / `not_reported` |
 | `flag_perdita` | BOOLEAN | `risultato_esercizio < 0` se observed |
 | `flag_pn_negativo` | BOOLEAN | `patrimonio_netto < 0` se observed |
-| `flag_perdita_3anni` | BOOLEAN | 3 anni osservati e tutti negativi |
+| `flag_perdita_3anni` | BOOLEAN | 3 anni **consecutivi**, tutti con risultato negativo |
 | `n_anni_osservati` | BIGINT | anni osservati nella finestra corrente + 2 |
 | `flag_liquidazione` | BOOLEAN | stato = "In liquidazione volontaria o scioglimento" |
 | `flag_concorsuale` | BOOLEAN | stato = "Soggetta a procedure concorsuali" |
@@ -54,7 +54,8 @@ Chiave: `(cf, anno)`. Anni: `[2020, 2021, 2022, 2023]`. Righe attese: 32.519.
 | `anno_rilevazione` | INTEGER | anno del file sorgente |
 
 Regole: `not_applicable` per CO.F sulle colonne CO.E.P e viceversa; mai forward-fill.
-`flag_perdita_3anni` è `true` solo con tre osservazioni reali, altrimenti `false` + `n_anni_osservati`.
+`flag_perdita_3anni` è `true` solo con tre anni consecutivi osservati, altrimenti `false` +
+`n_anni_osservati`. Non scatta su tre osservazioni non contigue (es. 2020, 2022, 2023).
 
 ## 3. `mart_participation_panel`
 

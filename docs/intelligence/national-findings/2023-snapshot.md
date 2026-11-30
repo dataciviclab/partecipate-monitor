@@ -30,7 +30,7 @@ costruzione del mart: è il dato MEF che espone un importo senza la voce corrisp
 | Indicatore | Valore |
 |---|---|
 | Società con PN negativo | 324 |
-| Società con perdita in 3 anni | 442 |
+| Società con perdita in 3 anni consecutivi | 442 |
 | Società in liquidazione | 742 |
 | Società in procedura concorsuale | 318 |
 | Insieme "distress" (almeno un flag) | **1.510** |

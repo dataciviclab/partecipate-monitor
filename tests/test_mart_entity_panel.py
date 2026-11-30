@@ -61,6 +61,20 @@ def test_flag_2023(con):
         assert val(con, f"SELECT COUNT(*) FROM p WHERE anno = 2023 AND {colonna}") == atteso, colonna
 
 
+def test_perdita_3anni_consecutivi(con):
+    # Il flag vale solo su tre anni consecutivi: la window di 3 righe deve coprire
+    # esattamente 2 anni di distanza. Protegge dal caso 2020, 2022, 2023.
+    assert val(con, """
+        WITH x AS (
+            SELECT flag_perdita_3anni,
+                   MAX(anno) OVER w - MIN(anno) OVER w AS span
+            FROM p
+            WINDOW w AS (PARTITION BY cf ORDER BY anno ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
+        )
+        SELECT COUNT(*) FROM x WHERE flag_perdita_3anni AND span <> 2
+    """) == 0
+
+
 def test_stati_completi(con):
     assert val(con, "SELECT COUNT(*) FROM p WHERE stato_finanziario IS NULL") == 0
     assert val(con, "SELECT COUNT(*) FROM p WHERE stato_addetti IS NULL") == 0

@@ -63,7 +63,8 @@ SELECT
     *,
     COUNT(risultato_esercizio) OVER w AS n_anni_osservati,
     (COUNT(risultato_esercizio) OVER w = 3
-        AND MAX(risultato_esercizio) OVER w < 0) AS flag_perdita_3anni,
+        AND MAX(risultato_esercizio) OVER w < 0
+        AND MAX(anno) OVER w - MIN(anno) OVER w = 2) AS flag_perdita_3anni,
     'mef_partecipazioni' AS fonte,
     anno AS anno_rilevazione
 FROM flags
