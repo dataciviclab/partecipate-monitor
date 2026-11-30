@@ -1,12 +1,12 @@
 name: pipeline
 
+# Nessuno schedule mensile: i dati MEF escono una volta l'anno (febbraio-marzo,
+# issue #26). Il run parte al merge di modifiche a datasets/ o manualmente.
 on:
   pull_request:
     types: [closed]
     paths:
       - "datasets/**"
-  schedule:
-    - cron: "0 6 1 * *"
   workflow_dispatch:
     inputs:
       years:
