@@ -1,12 +1,15 @@
 name: pipeline
 
 # Nessuno schedule mensile: i dati MEF escono una volta l'anno (febbraio-marzo,
-# issue #26). Il run parte al merge di modifiche a datasets/ o manualmente.
+# issue #26). Il run parte al merge di modifiche a datasets/ o compose/, o
+# manualmente (workflow_dispatch). I link ANAC/RNA si aggiornano con un run
+# manuale quando i produttori ripubblicano.
 on:
   pull_request:
     types: [closed]
     paths:
       - "datasets/**"
+      - "compose/**"
   workflow_dispatch:
     inputs:
       years:
