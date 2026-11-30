@@ -22,6 +22,9 @@ jobs:
       repo-slug: "partecipate-pubbliche"
       run-command: "make run"
       python-extra-packages: '-e ".[pipeline]"'
+      # I test leggono out/data/mart: girano dopo il run e, se falliscono,
+      # bloccano sync GCS e registry.
+      verify-command: "make test"
     permissions:
       contents: write
       pull-requests: write
