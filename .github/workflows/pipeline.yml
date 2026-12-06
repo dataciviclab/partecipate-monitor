@@ -11,11 +11,6 @@ on:
       - "datasets/**"
       - "compose/**"
   workflow_dispatch:
-    inputs:
-      years:
-        description: "Anni (es. 2023 o all)"
-        required: false
-        default: ""
 
 jobs:
   pipeline:
