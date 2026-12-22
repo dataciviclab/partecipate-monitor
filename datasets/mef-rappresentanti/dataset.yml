@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "mef_rappresentanti_partecipate"
-  source_id: "mef_tesoro"
+  source_id: "mef_de"
   tags: [finanza-pubblica, mef, rappresentanti, partecipate]
   category: finanza-pubblica
   years: [2018, 2019, 2020, 2021, 2022, 2023]

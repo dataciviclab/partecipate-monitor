@@ -11,7 +11,7 @@
     {
       "slug": "mef_adempimenti",
       "name": "Mef Adempimenti",
-      "source_id": "mef_tesoro",
+      "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
         "mef",
@@ -121,7 +121,7 @@
     {
       "slug": "mef_partecipazioni",
       "name": "Mef Partecipazioni",
-      "source_id": "mef_tesoro",
+      "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
         "mef",
@@ -585,7 +585,7 @@
     {
       "slug": "mef_rappresentanti_partecipate",
       "name": "Mef Rappresentanti Partecipate",
-      "source_id": "mef_tesoro",
+      "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
         "mef",
