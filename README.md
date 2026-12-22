@@ -18,7 +18,9 @@
 ```bash
 # Pipeline dati (richiede [pipeline] extras)
 pip install -e ".[pipeline]"
-make run
+make run-all      # batch dataset + compose
+make run-all YEARS=latest   # solo ultimo anno configurato
+make run          # batch dataset
 
 # Dashboard (richiede [dashboard] extras)
 pip install -e ".[dashboard]"
