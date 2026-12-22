@@ -11,6 +11,11 @@ on:
       - "datasets/**"
       - "compose/**"
   workflow_dispatch:
+    inputs:
+      years:
+        description: "Anni per il run: vuoto = default; 'latest' = ultimo anno configurato; oppure lista (es. 2023,2022)."
+        required: false
+        default: ""
 
 jobs:
   pipeline:
@@ -20,6 +25,7 @@ jobs:
       repo-slug: "partecipate-pubbliche"
       # Il compose legge i clean di mef_partecipazioni prodotti da `make run`.
       run-command: "make run && make compose"
+      years: ${{ inputs.years }}
       python-extra-packages: '-e ".[pipeline]"'
       # I test leggono out/data/mart: girano dopo il run e, se falliscono,
       # bloccano sync GCS e registry.

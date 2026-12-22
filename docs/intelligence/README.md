@@ -67,7 +67,8 @@ dichiarate. Nulla in questa cartella è una classifica o un giudizio su persone.
 
 ```bash
 toolkit run mart mef_partecipazioni   # rigenera i tre mart MEF
-make compose                          # entità, nomi e link (mart-only)
+make run-all                          # batch dataset + compose (mart-only; support 2020-2023)
+make run YEARS=latest                 # solo ultimo anno configurato sui dataset MEF
 make test                             # contratti dei mart e del compose
 ```
 

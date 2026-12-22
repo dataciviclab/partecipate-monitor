@@ -18,7 +18,9 @@
 ```bash
 # Pipeline dati (richiede [pipeline] extras)
 pip install -e ".[pipeline]"
-make run
+make run-all      # batch dataset + compose (compose richiede i support 2020-2023)
+make run YEARS=latest   # solo ultimo anno configurato sui dataset MEF
+make run          # batch dataset
 
 # Dashboard (richiede [dashboard] extras)
 pip install -e ".[dashboard]"
