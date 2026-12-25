@@ -36,7 +36,8 @@ docs/intelligence/
 ├── national-findings/
 │   ├── 2023-snapshot.md         i numeri nazionali
 │   ├── public-flows.md          il vuoto informativo e il distress
-│   └── crosswalk-coverage.md    il CF come chiave
+│   ├── crosswalk-coverage.md    il CF come chiave
+│   └── partecipate-buyer-seller.md  committenti e fornitori (2023)
 └── cases/
     ├── ater-provincia-roma.md
     ├── ama-roma.md
